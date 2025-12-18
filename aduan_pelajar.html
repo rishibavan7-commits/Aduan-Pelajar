@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<title>Kiosk Aduan Murid | SMK Budiman</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* CSS ADDITIONS FOR SCHOOL PORTAL LOOK */
+:root{--primary:#1e3a8a;--accent:#facc15;--danger:#ef4444;--bg:#f8fafc;--card-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Poppins', sans-serif;background-color: var(--bg); color:#334155;}
+
+header{background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%); color:#fff;padding:25px;display:flex;align-items:center;gap:20px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); border-bottom: 5px solid var(--accent);}
+header img{width:75px;height:75px; filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.2));}
+header h1{margin:0;font-size:24px;line-height:1.2; letter-spacing: 0.5px;}
+
+.wrap{max-width:1300px;margin:40px auto; background: transparent;}
+.page{display:none;padding:10px;animation:fadeIn .6s ease}
+.page.active{display:block}
+
+.card{background:#ffffff;border-radius:20px;padding:30px;border:1px solid #e2e8f0; box-shadow: var(--card-shadow); margin-bottom:30px; position: relative; overflow: hidden;}
+.card::before {content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 5px; background: var(--primary);}
+
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+
+label{font-weight:600;display:block;margin-top:15px; color: var(--primary); font-size: 14px;}
+input,select,textarea{width:100%;padding:14px;margin-top:8px;border-radius:12px;border:2px solid #e2e8f0; background: #fdfdfd; transition: 0.3s;}
+input:focus{border-color: var(--primary); outline: none; background: #fff;}
+
+.btn{border:none;border-radius:12px;padding:14px 25px;background:var(--primary);color:#fff;cursor:pointer;transition:.3s;font-size:15px; font-weight: 600; box-shadow: 0 4px 6px rgba(30,58,138,0.2);}
+.btn:hover{transform:translateY(-2px); box-shadow: 0 6px 12px rgba(30,58,138,0.3);}
+.btn.good{background:#10b981; box-shadow: 0 4px 6px rgba(16,185,129,0.2);}
+.btn.danger{background:var(--danger);}
+
+.hero{background: linear-gradient(rgba(30,58,138,0.8), rgba(30,58,138,0.8)), url('https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1600&q=80'); background-size: cover; padding:80px 40px;border-radius:24px;color:#fff;text-align:center; margin-bottom: 40px;}
+.hero h2{font-size:42px;margin-bottom:15px; font-weight: 700;}
+.hero p{font-size:18px;opacity:.95; max-width: 700px; margin: 0 auto;}
+
+.kpi{background: #fff; padding:30px;border-radius:20px; border-bottom: 4px solid var(--primary); box-shadow: var(--card-shadow); text-align: center;}
+.kpi b{color: var(--primary); font-size: 32px;}
+
+table{width:100%;border-collapse:collapse; background: #fff; border-radius: 12px; overflow: hidden;}
+th{background:#1e3a8a;color:#fff; padding:18px; font-size: 14px; letter-spacing: 0.5px;}
+td{padding:15px;border-bottom: 1px solid #f1f5f9; font-size: 14px;}
+
+.statusDropdown option[value="Masih Dalam Proses"]{background-color:#facc15;color:#000}
+.statusDropdown option[value="Belum Diambil"]{background-color:#ef4444;color:#fff}
+.statusDropdown option[value="Sudah Ambil"]{background-color:#22c55e;color:#fff}
+
+/* Hidden elements */
+#subKategoriSection, #bahagianSesi { display: none; }
+
+@keyframes fadeIn{from{opacity:0; transform: translateY(10px);}to{opacity:1; transform: translateY(0);}}
+</style>
+</head>
+<body>
+<header>
+<img src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/School_icon.svg/512px-School_icon.svg.png">
+<h1>Kiosk Aduan & Kesejahteraan Murid<br><span style="font-size:16px; font-weight: 400; opacity: 0.9;">Portal Rasmi SMK Budiman</span></h1>
+<button onclick="show('guruLogin')" style="margin-left:auto;background:#fff;color:#1e3a8a;border:none;padding:10px 20px;border-radius:999px;cursor:pointer;font-weight:600;">Login Guru</button>
+</header>
+
+<div class="wrap">
+<div id="login" class="page active">
+<div class="hero">
+<h2>Selamat Datang</h2>
+<p>Platform digital untuk aduan, bantuan emosi, dan perkhidmatan kaunseling murid SMK Budiman.</p>
+</div>
+<div class="card" style="max-width: 500px; margin: 0 auto;">
+<h3 style="text-align: center; color: var(--primary);">Login Murid</h3>
+<label>Nama Penuh Murid</label><input id="sNama" placeholder="Contoh: Ahmad bin Ali">
+<label>Kelas</label><input id="sKelas" placeholder="Contoh: 4 Gemilang">
+<button class="btn good" style="width: 100%; margin-top: 20px;" onclick="loginStudent()">Mula Sesi Aduan</button>
+</div>
+</div>
+
+<div id="guruLogin" class="page">
+<div class="card" style="max-width: 500px; margin: 0 auto;">
+<h3 style="color: var(--primary);">Login Guru Kaunseling</h3>
+<label>Email</label><input id="tId" value="rishibavan7@gmail.com">
+<label>Kata Laluan</label><input type="password" id="tPass" value="Rishi0604">
+<div style="display: flex; gap: 10px; margin-top: 20px;">
+    <button class="btn" style="flex:1" onclick="loginTeacher()">Masuk</button>
+    <button class="btn danger" style="flex:1" onclick="show('login')">Kembali</button>
+</div>
+</div>
+</div>
+
+<div id="student" class="page">
+<div class="grid">
+<div class="card">
+<h3>Langkah 1: Imbasan Wajah</h3>
+<video id="video" width="100%" style="border-radius:12px; background:#000; border: 3px solid #e2e8f0;" autoplay></video>
+<div style="margin-top:20px; display: flex; gap: 10px;">
+<button class="btn" style="flex:1" onclick="startCam()">Aktifkan Kamera</button>
+<button class="btn good" style="flex:1" onclick="capture()">Imbas Wajah</button>
+</div>
+<p style="color:#ef4444; font-size: 13px; margin-top: 20px; font-weight: 600;">⚠️ Murid yang menyalahgunakan sistem ini akan dikesan melalui rakaman CCTV sekolah.</p>
+</div>
+<div class="card">
+<h3>Langkah 2: Maklumat Aduan</h3>
+<div class="grid" style="gap: 15px;">
+    <div><label>Tarikh Kejadian</label><input type="date" id="tarikh"></div>
+    <div><label>Masa Kejadian</label><input type="time" id="masa"></div>
+</div>
+<label>Tingkatan</label><select id="tingkatan"><option>T1</option><option>T2</option><option>T3</option><option>T4</option><option>T5</option></select>
+
+<label>Kategori Aduan</label>
+<select id="kategori" onchange="updateSubKategori()">
+    <option value="">-- Pilih Kategori --</option>
+    <option value="Buli">Buli</option>
+    <option value="Disiplin">Disiplin</option>
+    <option value="Tekanan Emosi">Tekanan Emosi</option>
+    <option value="Akademik">Akademik</option>
+    <option value="Kerjaya">Kerjaya</option>
+</select>
+
+<div id="subKategoriSection">
+    <label>Sub-Kategori Aduan</label>
+    <select id="subKategori"></select>
+</div>
+
+<label>Tempat Kejadian</label><input id="tempat">
+<label>Pilihan Guru Kaunseling</label>
+<select id="guruPilihan">
+    <option>Cik Nabilah Binti Mazli</option>
+    <option>Cik Aini Sakinah Binti Johari</option>
+    <option>En Rishikhesan A/L Muniandy</option>
+    <option>Cik Aida Zafirah Binti Ahmad Kamal</option>
+    <option>Cik Nur Aisha Binti Saifudin</option>
+    <option>Cik Nur Syahrizah Binti Saifudin</option>
+</select>
+<label>Butiran Aduan</label><textarea id="aduan" placeholder="Ceritakan apa yang berlaku..."></textarea>
+<hr style="margin: 25px 0; border: 0; border-top: 1px solid #e2e8f0;">
+<h4>Permohonan Sesi Kaunseling</h4>
+<label>Adakah anda perlukan perkhidmatan kaunseling?</label>
+<select id="perluSesi" onchange="toggleSesiKaunseling()">
+    <option value="Tidak">Tidak</option>
+    <option value="Ya">Ya</option>
+</select>
+
+<div id="bahagianSesi">
+    <div class="grid" style="gap: 15px;">
+        <div><label>Tarikh Sesi</label><input type="date" id="tarikhSesi"></div>
+        <div><label>Masa Sesi</label><input type="time" id="masaSesi"></div>
+    </div>
+</div>
+
+<button class="btn good" style="width:100%; margin-top:30px; font-size: 18px;" onclick="submitAduan()">HANTAR ADUAN</button>
+</div>
+</div>
+</div>
+
+<div id="teacher" class="page">
+<div style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+    <h2 style="color: var(--primary); margin:0;">Dashboard Guru Kaunseling</h2>
+    <button class="btn danger" onclick="location.reload()">Log Keluar</button>
+</div>
+
+<div class="grid-3">
+<div class="kpi">Jumlah Aduan Keseluruhan<br><b id="kpiTotal">0</b></div>
+<div class="kpi">Kategori Tertinggi<br><b id="kpiTop" style="font-size:20px">-</b></div>
+<div class="kpi">Kemaskini Terakhir<br><b id="kpiLast" style="font-size:14px">-</b></div>
+</div>
+
+<div class="card">
+<h3>Graf Statistik Aduan Murid</h3>
+<canvas id="chart" width="800" height="300" style="width:100%; border-radius: 12px;"></canvas>
+</div>
+
+<div class="card">
+<div style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <h3>Senarai Aduan Murid</h3>
+    <input type="text" id="searchInput" style="width: 300px; margin: 0; padding: 10px;" onkeyup="searchTable()" placeholder="Cari Nama Murid / Kategori...">
+</div>
+<div style="overflow-x: auto;">
+<table>
+<thead>
+<tr><th>Nama Murid</th><th>Ting.</th><th>Kategori (Sub)</th><th>Tempat</th><th>Aduan</th><th>Wajah</th><th>Guru</th><th>Tindakan</th><th>Status</th><th>Padam</th></tr>
+</thead>
+<tbody id="tbody"></tbody>
+</table>
+</div>
+</div>
+
+<div class="card">
+<h3>Permohonan Sesi Kaunseling</h3>
+<div style="overflow-x: auto;">
+<table>
+<thead><tr><th>Nama Murid</th><th>Ting.</th><th>Perkhidmatan</th><th>Tarikh Sesi</th><th>Masa Sesi</th><th>Catatan Guru</th><th>Status</th></tr></thead>
+<tbody id="tbodySesi"></tbody>
+</table>
+</div>
+<div style="margin-top:25px; text-align: right;">
+    <button class="btn good" onclick="generatePDF()">Jana Laporan Rasmi (PDF)</button>
+</div>
+</div>
+
+<div class="card">
+<h3>Catatan Guru Kaunseling / Sesi Berkala</h3>
+<textarea id="komenGuru" placeholder="Tulis rumusan atau tindakan susulan di sini..."></textarea>
+<div style="margin-top:15px; display: flex; gap: 10px;">
+    <button class="btn" onclick="alert('Catatan Disimpan')">Simpan Catatan</button>
+    <button class="btn good" onclick="alert('Laporan telah dihantar kepada Pengetua')">Hantar Laporan Ke Pengetua</button>
+</div>
+</div>
+</div>
+
+<div id="success" style="position:fixed;inset:0;background:rgba(0,0,0,0.8);display:none;align-items:center;justify-content:center;z-index:1000">
+<div style="background:#fff; color:var(--primary); padding:40px 60px; border-radius:24px; text-align:center; box-shadow: 0 20px 25px rgba(0,0,0,0.2);">
+    <div style="font-size: 60px; margin-bottom: 20px;">✅</div>
+    <h2 style="margin: 0 0 10px 0;">Terima Kasih</h2>
+    <p style="margin: 0; font-size: 18px;">Aduan anda telah berjaya dihantar kepada Guru Kaunseling.</p>
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+let faceImg=null;let currentStudent=null;
+
+// LOGIK SUB-KATEGORI
+const subData = {
+    'Buli': ['Buli Fizikal', 'Buli Lisan', 'Buli Siber', 'Buli Isyarat'],
+    'Disiplin': ['Ponteng Sekolah', 'Merokok/Vape', 'Gaduh', 'Vandalisme'],
+    'Tekanan Emosi': ['Keluarga', 'Kawan', 'Kesihatan Mental', 'Masalah Kewangan'],
+    'Akademik': ['Hilang Minat Belajar', 'Tekanan Peperiksaan', 'Masalah Subjek'],
+    'Kerjaya': ['Hala Tuju Kerjaya', 'Pemilihan Aliran', 'Matlamat Hidup']
+};
+
+function updateSubKategori() {
+    const kat = document.getElementById('kategori').value;
+    const subSect = document.getElementById('subKategoriSection');
+    const subDropdown = document.getElementById('subKategori');
+    
+    if (kat && subData[kat]) {
+        subSect.style.display = 'block';
+        subDropdown.innerHTML = subData[kat].map(s => `<option value="${s}">${s}</option>`).join('');
+    } else {
+        subSect.style.display = 'none';
+    }
+}
+
+function toggleSesiKaunseling() {
+    const perlu = document.getElementById('perluSesi').value;
+    const bahagian = document.getElementById('bahagianSesi');
+    bahagian.style.display = (perlu === 'Ya') ? 'block' : 'none';
+}
+
+function show(p){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById(p).classList.add('active');}
+function loginStudent(){if(!sNama.value||!sKelas.value){alert('Sila isi maklumat murid dengan lengkap');return;}currentStudent={nama:sNama.value,kelas:sKelas.value};show('student');}
+function loginTeacher(){if(tId.value==='rishibavan7@gmail.com'&&tPass.value==='Rishi0604'){show('teacher');render();} else {alert('Login gagal. Sila semak ID dan Kata Laluan.');}}
+async function startCam(){try {const s=await navigator.mediaDevices.getUserMedia({video:true});video.srcObject=s;} catch (err) {alert("Gagal mengakses kamera: " + err);}}
+function capture(){const c=document.createElement('canvas');c.width=320;c.height=240;const ctx=c.getContext('2d');ctx.drawImage(video,0,0,320,240);faceImg=c.toDataURL();alert('Wajah berjaya dirakam!');}
+
+function submitAduan(){
+    if(!faceImg){alert('Sila imbas wajah murid terlebih dahulu sebagai bukti identiti.');return;}
+    if(!kategori.value){alert('Sila pilih kategori aduan.');return;}
+    if(!aduan.value){alert('Sila masukkan butiran aduan anda.');return;}
+    
+    const d={
+        nama:currentStudent.nama,
+        kelas:currentStudent.kelas,
+        tarikh:tarikh.value,
+        masa:masa.value,
+        tingkatan:tingkatan.value,
+        kategori:kategori.value + (subKategori.value ? ' ('+subKategori.value+')' : ''),
+        tempat:tempat.value,
+        guru:guruPilihan.value,
+        aduan:aduan.value,
+        face:faceImg,
+        status:'Belum Diambil',
+        statusCheckbox:false,
+        perkhidmatan:perluSesi.value,
+        tarikhSesi:tarikhSesi.value,
+        masaSesi:masaSesi.value,
+        masaHantar:new Date().toLocaleString(),
+        statusSesi: 'Belum Diambil'
+    };
+    
+    const L=JSON.parse(localStorage.getItem('SeADiP'))||[];
+    L.push(d);
+    localStorage.setItem('SeADiP',JSON.stringify(L));
+    success.style.display='flex';
+    setTimeout(()=>location.reload(),2500);
+}
+
+function render(){
+    const L=JSON.parse(localStorage.getItem('SeADiP'))||[];
+    tbody.innerHTML='';
+    tbodySesi.innerHTML='';
+    const count={};
+    L.forEach((x,i)=>{
+        count[x.kategori.split(' (')[0]]=(count[x.kategori.split(' (')[0]]||0)+1;
+        const tindakanStatus = x.statusCheckbox ? 'Sudah Diambil' : 'Belum Diambil';
+        tbody.innerHTML+=`<tr><td>${x.nama}</td><td>${x.tingkatan}</td><td>${x.kategori}</td><td>${x.tempat}</td><td>${x.aduan}</td><td><img src='${x.face}' width='50' style='border-radius:4px'></td><td>${x.guru}</td><td><input type='checkbox' ${x.statusCheckbox?'checked':''} onchange='updateTindakan(${i},this)'></td><td><span style="color:${x.statusCheckbox?'green':'red'}">${tindakanStatus}</span></td><td><button class='btn danger' onclick='del(${i})'>Padam</button></td></tr>`;
+        if(x.perkhidmatan==='Ya'){
+            tbodySesi.innerHTML+=`<tr><td>${x.nama}</td><td>${x.tingkatan}</td><td>${x.perkhidmatan}</td><td>${x.tarikhSesi}</td><td>${x.masaSesi}</td><td><textarea style="height:60px" placeholder='Catatan guru...' onchange='updateCatatan(${i},this)'>${x.catatan||''}</textarea></td><td><select class="statusDropdown" onchange="updateStatusSesi(${i},this)"><option value="Masih Dalam Proses" ${x.statusSesi==='Masih Dalam Proses'?'selected':''}>Masih Dalam Proses</option><option value="Belum Diambil" ${x.statusSesi==='Belum Diambil'?'selected':''}>Belum Diambil</option><option value="Sudah Ambil" ${x.statusSesi==='Sudah Ambil'?'selected':''}>Sudah Ambil</option></select></td></tr>`;
+        }
+    });
+    kpiTotal.innerText=L.length;
+    kpiLast.innerText=L.length > 0 ? L[L.length-1].masaHantar : '-';
+    kpiTop.innerText=Object.entries(count).sort((a,b)=>b[1]-a[1])[0]?.[0]||'-';
+    drawGraph(count);
+}
+
+function searchTable() {let input = document.getElementById("searchInput").value.toUpperCase();let table = document.getElementById("tbody");let tr = table.getElementsByTagName("tr");for (let i = 0; i < tr.length; i++) {let tdNama = tr[i].getElementsByTagName("td")[0];let tdKat = tr[i].getElementsByTagName("td")[2];if (tdNama || tdKat) {let val = (tdNama.textContent || tdNama.innerText) + (tdKat.textContent || tdKat.innerText);tr[i].style.display = val.toUpperCase().indexOf(input) > -1 ? "" : "none";}}}
+function del(i){if(confirm('Padam rekod aduan ini?')){const L=JSON.parse(localStorage.getItem('SeADiP'));L.splice(i,1);localStorage.setItem('SeADiP',JSON.stringify(L));render();}}
+function updateTindakan(i,el){const L=JSON.parse(localStorage.getItem('SeADiP'));L[i].statusCheckbox=el.checked;L[i].status=el.checked?'Sudah Diambil':'Belum Diambil';localStorage.setItem('SeADiP',JSON.stringify(L));render();}
+function updateCatatan(i,el){const L=JSON.parse(localStorage.getItem('SeADiP'));L[i].catatan=el.value;localStorage.setItem('SeADiP',JSON.stringify(L));}
+function updateStatusSesi(i,el){const L=JSON.parse(localStorage.getItem('SeADiP'));L[i].statusSesi=el.value;localStorage.setItem('SeADiP',JSON.stringify(L));render();}
+
+function drawGraph(count){
+    const c=document.getElementById('chart');
+    const ctx=c.getContext('2d');
+    ctx.clearRect(0,0,c.width,c.height);
+    const keys=Object.keys(count);
+    const vals=Object.values(count);
+    const colors=['#1e3a8a','#22c55e','#f97316','#ef4444','#a855f7'];
+    if(keys.length === 0) return;
+    keys.forEach((k,i)=>{
+        const bw=70;
+        const maxVal = Math.max(...vals) || 1;
+        const h=(vals[i]/maxVal)*200;
+        ctx.fillStyle=colors[i%colors.length];
+        ctx.fillRect(80+i*(bw+40),250-h,bw,h);
+        ctx.fillStyle='#000';
+        ctx.font="bold 12px Arial";
+        ctx.fillText(k, 80+i*(bw+40), 270);
+        ctx.fillText(vals[i], 80+i*(bw+40)+25, 250-h-10);
+    });
+}
+
+function generatePDF() {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    const L = JSON.parse(localStorage.getItem('SeADiP')) || [];
+    const primaryColor = [30, 58, 138]; 
+    doc.setFontSize(18);doc.setTextColor(primaryColor[0], primaryColor[1], primaryColor[2]);doc.text("SMK BUDIMAN", 105, 20, { align: "center" });doc.setFontSize(10);doc.setTextColor(100);doc.text("Kiosk Aduan & Kesejahteraan Murid (Unit Bimbingan & Kaunseling)", 105, 27, { align: "center" });doc.setLineWidth(0.5);doc.line(15, 34, 195, 34);doc.setFontSize(14);doc.setTextColor(0);doc.setFont("helvetica", "bold");doc.text("LAPORAN RASMI ADUAN DAN SESI KAUNSELING", 105, 45, { align: "center" });let y = 55;
+    if (L.length === 0) {doc.setFont("helvetica", "normal");doc.text("Tiada rekod aduan untuk dilaporkan.", 105, y, { align: "center" });}
+    L.forEach((x, index) => {if (y > 240) { doc.addPage(); y = 20; }doc.setDrawColor(200);doc.rect(15, y, 180, 50); doc.setFontSize(11);doc.setFont("helvetica", "bold");doc.text(`REKOD #${index + 1}: ${x.nama.toUpperCase()}`, 20, y + 8);doc.setFont("helvetica", "normal");doc.setFontSize(10);doc.text(`Tingkatan: ${x.tingkatan}`, 20, y + 16);doc.text(`Kategori: ${x.kategori}`, 20, y + 22);doc.text(`Tempat: ${x.tempat}`, 20, y + 28);doc.text(`Guru: ${x.guru}`, 20, y + 34);doc.text(`Status Kes: ${x.status}`, 120, y + 16);doc.text(`Kaunseling: ${x.perkhidmatan}`, 120, y + 22);doc.text(`Tarikh Sesi: ${x.tarikhSesi || 'N/A'}`, 120, y + 28);doc.text(`Masa Sesi: ${x.masaSesi || 'N/A'}`, 120, y + 34);const aduanWrap = doc.splitTextToSize(`Butiran: ${x.aduan}`, 170);doc.setFont("helvetica", "italic");doc.text(aduanWrap, 20, y + 42);y += 60;});
+    if (y > 250) { doc.addPage(); y = 20; }y += 10;doc.setFont("helvetica", "normal");doc.text("Disediakan oleh,", 15, y);doc.text("__________________________", 15, y + 20);doc.text("(GURU BIMBINGAN & KAUNSELING)", 15, y + 25);doc.text("Disahkan oleh,", 130, y);doc.text("__________________________", 130, y + 20);doc.text("(PENGETUA SMK BUDIMAN)", 130, y + 25);doc.save(`Laporan_Kaunseling_SMK_Budiman.pdf`);
+}
+</script>
+</body>
+</html>
